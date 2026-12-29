@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WayneTechLab/dotSYSTEMX/blob/main/.SYSTEMX/EVENT_LOG/schema.json",
+  "title": ".SYSTEMX explicit activity event",
+  "description": "Immutable self-reported activity data with a canonical integrity hash; not authentication, presence or payroll evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "eventId", "kind", "sessionId", "sessionDate", "occurredAt", "recordedAt", "actorKind", "actorLabel", "note", "statedTimezone", "statedDate", "parent", "sha256"],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-f0-9]{48}$"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"}
+  },
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "projectId": {"$ref": "#/$defs/id"},
+    "eventId": {"$ref": "#/$defs/id"},
+    "kind": {"enum": ["clock-in", "clock-out", "daily-note"]},
+    "sessionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "sessionDate": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+    "occurredAt": {"$ref": "#/$defs/utc"},
+    "recordedAt": {"$ref": "#/$defs/utc"},
+    "actorKind": {"enum": ["human", "agent", "bot", "dot", "subagent", "automation", "system"]},
+    "actorLabel": {"type": "string", "minLength": 1, "maxLength": 200},
+    "note": {"type": "string", "maxLength": 8000},
+    "statedTimezone": {"type": "string", "maxLength": 100},
+    "statedDate": {"anyOf": [{"$ref": "#/$defs/date"}, {"const": ""}]},
+    "parent": {"anyOf": [{"type": "null"}, {
+      "type": "object", "additionalProperties": false,
+      "required": ["eventId", "sha256", "sessionDate"],
+      "properties": {"eventId": {"$ref": "#/$defs/id"}, "sha256": {"$ref": "#/$defs/hash"}, "sessionDate": {"$ref": "#/$defs/date"}}
+    }]},
+    "sha256": {"$ref": "#/$defs/hash"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "clock-in"}}}, "then": {"properties": {"sessionId": {"$ref": "#/$defs/id"}, "sessionDate": {"$ref": "#/$defs/date"}, "parent": {"type": "null"}}}},
+    {"if": {"properties": {"kind": {"const": "clock-out"}}}, "then": {"properties": {"sessionId": {"$ref": "#/$defs/id"}, "sessionDate": {"$ref": "#/$defs/date"}, "parent": {"type": "object"}}}},
+    {"if": {"properties": {"kind": {"const": "daily-note"}}}, "then": {"properties": {"note": {"minLength": 1, "pattern": "\\S"}}}},
+    {"if": {"properties": {"kind": {"const": "daily-note"}, "parent": {"type": "null"}}}, "then": {"properties": {"sessionId": {"type": "null"}, "sessionDate": {"type": "null"}}}},
+    {"if": {"properties": {"parent": {"type": "object"}}}, "then": {"properties": {"sessionId": {"$ref": "#/$defs/id"}, "sessionDate": {"$ref": "#/$defs/date"}}}}
+  ]
+}

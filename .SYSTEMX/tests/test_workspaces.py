@@ -47,6 +47,22 @@ class WorkspaceTests(unittest.TestCase):
         self.assert_ok(self.run_cli("validate"))
         self.assertEqual(self.run_cli("validate", "--template").returncode, 2)
 
+    def test_registered_children_have_separate_stable_identities(self):
+        root_before = self.run_cli("identity", "status")
+        self.assert_ok(root_before)
+        self.assertFalse(json.loads(root_before.stdout)["initialized"])
+        child_a = self.add("Project-A")
+        child_b = self.add("Project-B")
+        first = json.loads((child_a / "SYS_ID/PROJECT.systemx-id").read_text())
+        second = json.loads((child_b / "SYS_ID/PROJECT.systemx-id").read_text())
+        self.assertNotEqual(first["projectId"], second["projectId"])
+        inspected = self.cli("identity", "status", "--project", "Project-A")
+        self.assert_ok(inspected)
+        self.assertEqual(json.loads(inspected.stdout)["projectId"], first["projectId"])
+        self.assert_ok(self.cli("identity", "init", "--project", "Project-A", "--apply"))
+        self.assertEqual(json.loads((child_a / "SYS_ID/PROJECT.systemx-id").read_text()), first)
+        self.assertFalse((self.systemx / "SYS_ID/PROJECT.systemx-id").exists())
+
     def test_exact_selection_and_portable_names(self):
         self.add("Project A")
         for args in [("status",), ("context",), ("task-add", "--title", "x", "--acceptance", "y"),

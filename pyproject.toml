@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dotsystemx"
-version = "1.11.0b4"
+version = "1.12.0b1"
 description = "Portable project context, coordination, and additive template version management"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -33,7 +33,13 @@ package-dir = {systemx = ".SYSTEMX"}
 include-package-data = false
 
 [tool.setuptools.package-data]
-systemx = ["ROOT/*.md", "ROOT/*.json", "templates/root/*.md", "templates/root/*.json",
+systemx = ["Plugin/*.md", "Plugin/*.json", "Plugin/Codex/*.py", "Plugin/Codex/*.json", "Plugin/Codex/*.md",
+           "SYS_ID/*.md", "SYS_ID/*.json", "EVENT_LOG/*.md", "EVENT_LOG/*.json",
+           "Plugin/Codex/.codex-plugin/plugin.json", "Plugin/Codex/LICENSE", "Plugin/Codex/assets/*.svg",
+           "Plugin/Codex/assets/*.png",
+           "Plugin/Codex/skills/systemx-control/SKILL.md", "Plugin/Codex/web/*.html",
+           "Plugin/Codex/web/*.css", "Plugin/Codex/web/*.js", "Plugin/Codex/tests/*.py",
+           "ROOT/*.md", "ROOT/*.json", "templates/root/*.md", "templates/root/*.json",
            "AUTOBOT/*.MD", "AUTOBOT/*.md", "AUTOBOT/*.json", "AGENTS/agent.a/*.md",
            "templates/autobot/*.MD", "templates/autobot/*.md", "templates/autobot/*.json",
            "DATA/.gitignore", "DATA/README.md", "DATA/TEMP/README.md", "DATA/LARGE/README.md",

@@ -8,3 +8,6 @@
 *.pdf binary
 # Preserve vector-diagram bytes exactly across host checkout conventions.
 *.svg -text
+# Identity ancestry references exact bytes; preserve portable record bytes too.
+*.systemx-id -text
+*.systemx-event -text

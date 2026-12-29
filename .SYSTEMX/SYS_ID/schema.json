@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": ".SYSTEMX public project identity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "projectId", "createdAt", "parentProjectId", "parentSha256"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "systemx.project-identity"},
+    "projectId": {"type": "string", "pattern": "^[0-9a-f]{48}$"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 64},
+    "parentProjectId": {"type": ["string", "null"], "pattern": "^[0-9a-f]{48}$"},
+    "parentSha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [{"if": {"properties": {"parentProjectId": {"type": "null"}}}, "then": {"properties": {"parentSha256": {"type": "null"}}}, "else": {"properties": {"parentSha256": {"type": "string"}}}}]
+}

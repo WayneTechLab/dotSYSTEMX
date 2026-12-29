@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "systemx": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["-I", "-B", "${PLUGIN_ROOT}/server.py", "mcp", "--stdio"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

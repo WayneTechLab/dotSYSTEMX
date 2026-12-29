@@ -31,6 +31,12 @@ For maintenance of this reusable template itself, keep project records blank.
 Test workflows in temporary copies so real tasks, agents, paths, and checkpoints
 are not shipped to every downstream project.
 
+Use the [project identity and human-session guide](docs/SYS-ID-EVENT-LOG.md)
+before associating copies or device workspaces. A portable project ID is a public
+identifier, not authentication or authority to merge records. Keep the template
+identity absent. Human clock-in/out and daily notes require explicit supplied
+input; never invent attendance or automatically publish personal session notes.
+
 This file covers the `.SYSTEMX` subtree in tools that discover `AGENTS.md`.
 For host-project-wide discovery, `onboard bridge` previews a short pointer
 from the project-root `AGENTS.md` to this canonical guide. An explicit

@@ -12,6 +12,8 @@ import tempfile
 import uuid
 
 import project_memory
+import project_identity
+import human_events
 import agent_standards
 from systemx_paths import is_link
 
@@ -163,6 +165,7 @@ class Workspaces:
     def validate_scope(self, selection, *, views=True):
         name, records, _ = selection
         self.guard(records)
+        project_identity.validate_optional(records)
         agent_standards.validate_optional(records)
         ledger, _ = project_memory.load(records)
         project_memory.load_focus(records, ledger)
@@ -256,6 +259,11 @@ class Workspaces:
                 records = stage / ".SYSTEMXP"
                 for path, content in blueprint.items():
                     project_memory.atomic_write(records, path, content)
+                if project_identity.identity.writes_supported():
+                    result["identity"] = project_identity.identity.ensure(records, apply=True)
+                else:
+                    result["identityMigration"] = {"pending": True, "supported": False,
+                        "reason": "Identity initialization requires guarded POSIX writes; project records were created without an ID"}
                 config = json.loads(blueprint["project.json"])
                 config["project"] = {"name": name, "description": description}
                 project_memory.atomic_write(records, "project.json", json.dumps(config, indent=2) + "\n")
@@ -336,6 +344,8 @@ def add_cli(subparsers):
     data_tools.add_cli(commands, scope)
     root_coordination.add_cli(commands, scope)
     onboarding.add_cli(commands, scope)
+    project_identity.add_cli(commands, scope)
+    human_events.add_cli(commands, scope)
     for action in ("check", "dev", "build", "deploy"):
         command = scope(commands.add_parser(action))
         command.add_argument("--dry-run", action="store_true")
@@ -382,10 +392,10 @@ def dispatch(root, defaults, args, run_action):
                                      security_agent1.COMMANDS, agenda_access.COMMANDS,
                                      session_service.COMMANDS, session_settings.COMMANDS,
                                      data_tools.COMMANDS, onboarding.COMMANDS,
-                                     root_coordination.COMMANDS):
+                                     root_coordination.COMMANDS, project_identity.COMMANDS, human_events.COMMANDS):
                 module = next(item for item in (autobots, agent_beta, security_agent1,
                                                 agenda_access, session_service, session_settings, data_tools,
-                                                root_coordination, onboarding) if action in item.COMMANDS)
+                                                root_coordination, onboarding, project_identity, human_events) if action in item.COMMANDS)
                 result = module.dispatch(records, defaults, selected)
                 if action != "service" or selected.service_action != "start":
                     if action == "onboard" and getattr(selected, "format", "json") == "text":

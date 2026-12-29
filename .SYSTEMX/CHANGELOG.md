@@ -4,6 +4,155 @@ The public release history is maintained in the
 [Versions and changelog wiki](https://github.com/WayneTechLab/dotSYSTEMX/wiki/Versions-and-Changelog).
 This copy travels with the folder for offline use.
 
+## 1.12.0-beta.1 — Codex plugin development preview (unreleased)
+
+- In the local Codex candidate `0.1.0-rc.1`, associate validation messages
+  with the affected inputs, keep errors visible in dialogs, announce draft
+  state changes and let long reviews scroll above the desktop composer.
+  The reviewed .SYSTEMX runtime stays at `1.11.0-beta.4`.
+- In `0.1.0-beta.17`, keep Refresh on the current section and offer a safe
+  retry when project verification fails. Search the Easy menu by provider
+  or task, distinguish the current folder from a pending selection and use
+  **.SYSTEMX Control** for both the Sidebar and Project tab.
+- Advance the local Codex adapter to `0.1.0-beta.16`. Supply an off-white
+  native icon with an outlined fallback. Increase text contrast, collapse
+  project controls on dashboard links, show long paths, separate accessible
+  status labels and protect unrelated drafts when enabling reviewed setup.
+- Add four global dashboard routes in `0.1.0-beta.15` for agents, provider
+  accounts, advanced settings and project setup.
+
+- Advance the local Codex adapter to `0.1.0-beta.14`. Show selected-folder
+  presence or absence of `.SYSTEMX` before opening a project, with a shortcut
+  to reviewed setup for a confirmed absent folder. Add Provider accounts for
+  named BOT and DOT records and on-demand local CLI availability.
+
+- Advance the local Codex adapter to `0.1.0-beta.13`. Dropdown navigation
+  stages a folder or registered child. **Open read-only** confirms the exact
+  destination before switching the panel and applies the existing draft guard.
+
+- Advance the local Codex adapter to `0.1.0-beta.12`. Keep dropdown choices
+  tied to the exact project folder and registered child when recents reorder.
+  Preserve the original permission mode when applying a reviewed Markdown edit.
+
+- Advance the local Codex adapter to `0.1.0-beta.11` for the beta.10 UI review
+  follow-up. Align Escape and visible dialog cancellation, keep the selected
+  project label consistent, expose scoped refresh busy state and announce
+  results through one channel. Make the skip link visible on focus, improve
+  narrow task layouts and host light-theme coverage, and clarify draft refresh
+  wording. Retire a canceled form's own preview and report unavailable conflict
+  readback accurately. Preserve selected-scope guards, custom records and runtime pins.
+
+- Advance the local Codex adapter to `0.1.0-beta.10`. Track unsaved forms and
+  retained document/setup drafts separately so saving one change does not
+  leave a stale discard warning or hide edits elsewhere. Failed, partial and
+  stale applies retain their draft protection. Versioned native resources
+  require a full desktop restart after refreshing the local package.
+
+- Advance the local Codex adapter to `0.1.0-beta.9`. Keep the project selector
+  available across Quick, Easy menu and Advanced without navigating away from
+  the native panel. Preserve unsaved forms/documents on canceled scope changes
+  and update navigation metadata without rebuilding editors.
+- Add up to ten private recent explicit root/child selections, with source and
+  time. Schema 1 preferences migrate in memory on read, then persist as schema
+  2 on an explicit mutation. Last-used suggestions never auto-bind a project,
+  infer desktop focus or enable writes; current-chat handoff stays explicit.
+- Use an off-white primary icon with a charcoal keyline plus an unthemed MCP
+  fallback, retaining documented dark variants. Public extension research
+  found no project-ellipsis or chat-right-click contribution point. Native
+  pixel/layout acceptance for this version remains separate from source and
+  protocol verification and requires refreshed desktop code after restart.
+- Advance the local Codex adapter to `0.1.0-beta.8`. Add bounded concurrent
+  native requests with per-panel ordering, a one-click editable project-sync
+  draft, stale activity labels and local catalog refresh without changing scope.
+  Platforms lacking guarded private storage use explicit memory-only shortcuts.
+- Add portable 192-bit project identities in `SYS_ID/PROJECT.systemx-id`,
+  initialize missing IDs during setup/managed updates, preserve copies and
+  retain provenance for explicit forks. Private workspace IDs remain local.
+- Add immutable human clock-in, clock-out and daily-note records in `EVENT_LOG`.
+  Native forms and CLI use the same formats. Hashes detect inconsistencies;
+  conflicting merged closures need review. IDs and actor labels do not grant
+  access, authenticate people, synchronize devices or commit notes to Git.
+
+- Advance the local Codex adapter to `0.1.0-beta.7`. Add a grouped Easy menu
+  with typed local controls for every agent family and explicit routes to
+  setup, tasks, settings, documents, updates and child projects.
+- Complete Agent X event and due-item bookkeeping, Agent Z answer editors and
+  immutable scorecards, Agent 0 coordination, selected AUTOBOT references,
+  fixed BOT document edits, Agent1 questionnaires and local Access Matrix
+  exports. Stale editor digests and changed selection invalidate proposals.
+- Add reviewed local Agent Y prepare/run/stop/recover/receipt-archive controls.
+  Jobs use verified provider identities and owned worktrees. Private nonce
+  cancellation works after panel reconnection without killing guessed PIDs.
+  Local tracking refs replace automatic Git network checks; provider account
+  and inference behavior remain with the explicitly selected installed CLI.
+- Serialize legacy role, Alpha, Beta, BOT and Agenda setup under the canonical
+  lock through the final settings revision check and all reviewed steps.
+  Keep remote PR mutations and secret uploads unavailable in local mode.
+
+- Advance the optional Codex component to `0.1.0-beta.6` and thirteen MCP tools.
+  Add a typed CLI command center, numeric agent/subagent registration and role
+  edits, local diagnostics, Agent1 setup, BOT task/access linking, selected
+  AUTOBOT request/response records, legacy access-role upgrade, and registered
+  child creation. Provider execution, credential entry and destructive
+  workflows remain explicit CLI operations in the catalog.
+- Add managed Update & repair against the reviewed checksum-pinned release.
+  Preserve custom files, settings, records and update policy; retain verified
+  external backups of replaced stock bootstrap files and old defaults. Refuse
+  customized bootstrap conflicts, fork-source switches and downgrades. Rebind
+  updated controls read-only; failed readback clears the old writable binding.
+- Keep native operation local over stdio without a hosted endpoint or browser
+  listener. Show the selected project/records paths in reviews, preserve exact
+  directory names, and reject special runtime cache files without blocking.
+  Expanded interaction checks do not establish OpenAI Directory eligibility or
+  native Mac acceptance after a desktop reload.
+
+- Add the optional `.SYSTEMX/Plugin/Codex` package for native Codex plugin
+  discovery and installation, bundled workflow instructions, selected-scope
+  MCP tools, and separate Desktop global and thread control entrypoints with
+  monochrome navigation icons. Compact controls are the default and Advanced
+  expands inside the current pane. Empty entrypoint arguments open an isolated
+  project picker without starting HTTP. A paired GUI on an available high
+  loopback port is an explicitly requested helper.
+- Expose bounded task/context/role/settings reads and explicit preview/apply
+  task and focus controls. Canonical project records remain the authority;
+  current host permissions and user instructions still govern actions.
+- Add reviewed first-run setup from the SHA-pinned published `1.11.0-beta.4` core,
+  selected-scope agent and BOT setup, Agenda/access choices, and fixed
+  Markdown editing. Reads do not download the bootstrap; instruction files
+  and arbitrary filesystem edits stay outside the editor's allowlist.
+- Keep project selection explicit. New project records remain blank, role
+  registration does not create a process, and no provider login, secret input,
+  deployment or background synchronization is implied.
+- Add a dedicated `.SYSTEMX Project` thread tool and explicit current-chat
+  context handoff. An app-only request
+  creates a five-minute one-use handoff; the user submits its editable draft
+  before the assistant publishes bounded read-only project context. Show its
+  source/freshness and derived project activity without claiming a chat feed.
+  Metadata-only polling avoids repeatedly loading and hashing project records
+  while waiting for that handoff.
+- Advance the Codex component to `0.1.0-beta.5`, with separate versioned global
+  and thread resources and default `pairedGui: false`. Local plugin refresh
+  requires a full desktop restart. Beta.2 native panel rendering, selection and
+  reviewed Markdown apply were verified; beta.5 additions need separate host
+  readback. Host layout remains user-controlled. Chrome and VS Code adapters
+  remain planned entries rather than implemented products.
+- Use optimized light/dark PNGs for the corresponding composer and logo
+  manifest fields, with neutral theme accents. Keep the separate 20 px MCP
+  navigation glyph. The 1254 px Imagegen concept was reconstructed as vectors
+  and exported to true 4096 px masters outside the codebase; the package ships
+  only optimized production assets. Component and resource version changes
+  distinguish the refreshed local package from earlier cached images.
+- Add native directory navigation, three private saved-folder slots and an
+  explicitly refreshed Codex project catalog, bringing the tool count to
+  twelve. Publish only accessible local absolute directories with observed
+  pin/active labels and bounded recent-thread coverage. Private preferences
+  stay outside project records and public template data; publication selects
+  no project and starts no worker.
+- Continue the source beta line with Python package spelling `1.12.0b1`.
+  This development preview is not a public release or installation claim.
+  Published software `1.11.0-beta.4`, paper edition 2.2, and earlier media keep
+  their immutable source identities.
+
 ## 1.11.0-beta.4 — Current white paper edition
 
 - Publish white-paper edition 2.2 against the beta.4 source baseline, with a

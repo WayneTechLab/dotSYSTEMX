@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "scope": "optional-host-adapters",
+  "sourceVersion": "1.12.0-beta.1",
+  "defaultActivation": "none",
+  "adapters": [
+    {
+      "id": "codex",
+      "name": "Codex",
+      "path": "Plugin/Codex",
+      "componentVersion": "0.1.0-beta.15",
+      "status": "development",
+      "delivery": "native-plugin",
+      "transport": "mcp-stdio",
+      "ui": "mcp-apps-resource-and-paired-loopback",
+      "requiresExplicitProject": true
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome",
+      "path": "Plugin/Chrome",
+      "componentVersion": null,
+      "status": "planned",
+      "delivery": null,
+      "transport": null,
+      "ui": null,
+      "requiresExplicitProject": true
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code",
+      "path": "Plugin/VSCode",
+      "componentVersion": null,
+      "status": "planned",
+      "delivery": null,
+      "transport": null,
+      "ui": null,
+      "requiresExplicitProject": true
+    }
+  ]
+}

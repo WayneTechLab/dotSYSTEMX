@@ -1,0 +1,55 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "systemx-codex",
+  "version": "0.1.0-rc.1",
+  "description": "Native Codex project navigation, saved folders, workspace handoffs, and reviewed .SYSTEMX controls.",
+  "author": {
+    "name": "Wayne Tech Lab LLC",
+    "url": "https://WayneTechLab.com"
+  },
+  "homepage": "https://github.com/WayneTechLab/dotSYSTEMX",
+  "repository": "https://github.com/WayneTechLab/dotSYSTEMX",
+  "license": "MIT",
+  "keywords": [
+    "systemx",
+    "codex",
+    "project-context",
+    "agents",
+    "task-control"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/systemx-control/SKILL.md",
+      "interface": {
+        "displayName": ".SYSTEMX Control",
+        "shortDescription": "Local project & agent controls",
+        "longDescription": "Manage multiple explicit .SYSTEMX projects from the native Easy menu: agents, BOT/DOT documents, local CLI worker jobs, reviews, portable project identities, human session notes, Agenda/access and preserving updates. Each panel keeps its own selected scope and reviewed changes. Local stdio requires no hosted .SYSTEMX service or HTTP listener. Provider accounts remain with the selected provider.",
+        "developerName": "Wayne Tech Lab LLC",
+        "category": "Productivity",
+        "capabilities": [
+          "Open native Easy controls",
+          "Set up and update projects",
+          "Manage agents and BOT documents",
+          "Record events and due items",
+          "Review and score evidence",
+          "Prepare and manage local CLI jobs",
+          "Review security and access",
+          "Browse and save project folders",
+          "Inspect project and workspace IDs",
+          "Record human sessions and notes"
+        ],
+        "defaultPrompt": [
+          "Open the .SYSTEMX Control tab for this conversation. Keep it read-only until I select a scope or send a workspace handoff.",
+          "Use .SYSTEMX Control to prepare a reviewed project setup or record change."
+        ],
+        "brandColor": "#838383",
+        "brandColorDark": "#F2F2F2",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/icon.png",
+        "logoDark": "./assets/icon-dark.png"
+      }
+    }
+  }
+}

@@ -78,7 +78,10 @@ if __name__ == "__main__":
 for _name, _path in (
         ("systemx_paths", DEFAULTS / "systemx_paths.py"),
         ("versions", DEFAULTS / "versions.py"),
+        ("systemx_identity", DEFAULTS / "identity.py"),
         ("project_memory", SCRIPTS / "project_memory.py"),
+        ("project_identity", SCRIPTS / "project_identity.py"),
+        ("human_events", SCRIPTS / "human_events.py"),
         ("agent_standards", SCRIPTS / "agent_standards.py"),
         ("project_workspaces", SCRIPTS / "project_workspaces.py"),
         ("agent_x", SCRIPTS / "agent_x.py"),
@@ -98,6 +101,8 @@ for _name, _path in (
     _load_local(_name, _path)
 
 import project_memory
+import project_identity
+import human_events
 from systemx_paths import inspect_layout, lowercase_alias, record_directory
 from versions import version_id
 import project_workspaces
@@ -116,6 +121,33 @@ import onboarding
 
 SYSTEMX = DEFAULTS
 PROJECT_ROOT = SYSTEMX.parent
+# Keep the optional adapter payload explicit so local GUI state and build caches
+# cannot enter a portable template through a recursive directory scan.
+PLUGIN_REQUIRED = (
+    "Plugin/README.md", "Plugin/ADAPTERS.json",
+    "Plugin/Codex/.codex-plugin/plugin.json", "Plugin/Codex/LICENSE",
+    "Plugin/Codex/README.md", "Plugin/Codex/RESEARCH.md",
+    "Plugin/Codex/plugin.json", "Plugin/Codex/mcp.json",
+    "Plugin/Codex/assets/icon.png", "Plugin/Codex/assets/icon-light.png", "Plugin/Codex/assets/icon-dark.png",
+    "Plugin/Codex/assets/toolbar.svg",
+    "Plugin/Codex/control.py", "Plugin/Codex/navigation.py",
+    "Plugin/Codex/runtime.py", "Plugin/Codex/settings.py", "Plugin/Codex/server.py",
+    "Plugin/Codex/commands.py", "Plugin/Codex/lifecycle.py", "Plugin/Codex/recipes.py",
+    "Plugin/Codex/creation.py",
+    "Plugin/Codex/agent_records.py", "Plugin/Codex/workers.py",
+    "Plugin/Codex/project_records.py", "Plugin/Codex/tests/test_project_records.py",
+    "Plugin/Codex/references.py", "Plugin/Codex/coordination.py",
+    "Plugin/Codex/skills/systemx-control/SKILL.md",
+    "Plugin/Codex/tests/test_control.py", "Plugin/Codex/tests/test_runtime.py",
+    "Plugin/Codex/tests/test_settings.py", "Plugin/Codex/tests/test_server.py",
+    "Plugin/Codex/tests/test_navigation.py",
+    "Plugin/Codex/tests/test_commands.py", "Plugin/Codex/tests/test_lifecycle.py", "Plugin/Codex/tests/test_recipes.py",
+    "Plugin/Codex/tests/test_creation.py",
+    "Plugin/Codex/tests/test_agent_records.py", "Plugin/Codex/tests/test_workers.py",
+    "Plugin/Codex/tests/test_references.py", "Plugin/Codex/tests/test_coordination.py",
+    "Plugin/Codex/web/index.html", "Plugin/Codex/web/app.css",
+    "Plugin/Codex/web/app.js", "Plugin/Codex/web/panels.js",
+)
 REQUIRED = (
     ".gitignore", ".gitattributes", "README.md", "STANDARD.md", "LICENSE", "VERSION",
     "CHANGELOG.md", "SOURCE.json", "SYSTEMX.sh", "WSG-MENU.sh",
@@ -160,8 +192,8 @@ REQUIRED = (
     "MEDIA/White-Paper/SYSTEMX-White-Paper.md",
     "MEDIA/White-Paper/SYSTEMX-White-Paper.pdf",
     "MEDIA/White-Paper/build_current_white_paper.py",
-    "docs/AUTOBOT.md", "docs/DATA.md", "docs/AGENT-0-ROSTER.md",
-) + project_memory.REQUIRED + project_workspaces.REQUIRED + agent_standards.REQUIRED + autobots.REQUIRED + agent_beta.REQUIRED + security_agent1.REQUIRED + agenda_access.REQUIRED + session_service.REQUIRED + session_settings.REQUIRED + data_tools.REQUIRED + root_coordination.REQUIRED + onboarding.REQUIRED + ("scripts/agent_guide_bridge.py", "tests/test_agent_guide_bridge.py")
+    "docs/AUTOBOT.md", "docs/DATA.md", "docs/AGENT-0-ROSTER.md", "docs/SYS-ID-EVENT-LOG.md",
+) + project_memory.REQUIRED + project_identity.REQUIRED + human_events.REQUIRED + project_workspaces.REQUIRED + agent_standards.REQUIRED + autobots.REQUIRED + agent_beta.REQUIRED + security_agent1.REQUIRED + agenda_access.REQUIRED + session_service.REQUIRED + session_settings.REQUIRED + data_tools.REQUIRED + root_coordination.REQUIRED + onboarding.REQUIRED + ("scripts/agent_guide_bridge.py", "tests/test_agent_guide_bridge.py") + PLUGIN_REQUIRED
 BLANK_RECORDS = (
     "GLOBAL/CONTEXT.md", "GLOBAL/ACCESS-MATRIX.md",
     "PLAN/MASTER-PLAN.md", "PLAN/MAP.md", "MEMORY/PROJECT.md",
@@ -294,6 +326,7 @@ def distribution_issues(files):
         security_agent1.validate_template(SYSTEMX, DEFAULTS)
         data_tools.validate_template(SYSTEMX, DEFAULTS)
         root_coordination.validate_template(SYSTEMX, DEFAULTS)
+        project_identity.validate_template(SYSTEMX)
     except (ConfigError, OSError, ValueError) as error:
         issues.append("Public template: " + str(error))
     return issues
@@ -358,6 +391,7 @@ def validate_template(distribution=False):
     try:
         project_memory.validate_work(SYSTEMX)
         agent_standards.validate_optional(SYSTEMX)
+        project_identity.validate_optional(SYSTEMX)
         workspaces = project_workspaces.Workspaces(SYSTEMX, DEFAULTS)
         for name in workspaces.projects:
             workspaces.validate_scope(workspaces.select(name))
@@ -377,11 +411,17 @@ def init_project():
     if destination.exists() or destination.is_symlink():
         raise ConfigError("project.json already exists; it was not changed.")
     config = validate_config(read_json(DEFAULTS / "config/project.example.json"))
+    project_identity.validate_optional(SYSTEMX)
     try:
         with destination.open("x", encoding="utf-8") as output:
             output.write(json.dumps(config, indent=2) + "\n")
     except FileExistsError as error:
         raise ConfigError("project.json already exists; it was not changed.") from error
+    with project_memory.coordination_lock(SYSTEMX):
+        if project_identity.identity.writes_supported():
+            project_identity.identity.ensure(SYSTEMX, apply=True)
+        else:
+            print("Project identity remains pending: initialization requires guarded POSIX writes.")
     print("Created .SYSTEMX/project.json. Fill in project context and commands before running checks.")
     return 0
 
@@ -492,7 +532,8 @@ def menu():
                "15": ("projects-guide", False), "16": ("projects-list", False),
                "17": ("standard-roles-guide", False), "18": ("tools-guide", False),
                "19": ("autobot-guide", False), "20": ("data-guide", False),
-               "21": ("root-guide", False), "30": ("update-guide", False)}
+               "21": ("root-guide", False), "30": ("update-guide", False),
+               "41": ("identity-guide", False)}
     nested = {"22": ("agent-beta", "status"), "23": ("agent-beta", "setup"),
               "24": ("agent-1", "status"), "25": ("agent-1", "setup"),
               "26": ("agent-1", "check"), "27": ("agenda", "status"),
@@ -500,7 +541,8 @@ def menu():
               "31": ("session-settings",), "32": ("release-counters",),
               "33": ("root", "roster"), "34": ("onboard", "status"),
               "35": ("onboard", "plan"), "36": ("onboard", "bridge"),
-              "37": ("agent-y", "providers"), "38": ("agenda", "catalog")}
+              "37": ("agent-y", "providers"), "38": ("agenda", "catalog"),
+              "39": ("identity", "status"), "40": ("identity", "init")}
     while True:
         print("\n.SYSTEMX\n1) Validate template\n2) Doctor\n3) Initialize config\n"
               "4) Project checks\n5) Development\n6) Build\n7) Preview deploy plan\n8) Deploy\n"
@@ -521,7 +563,9 @@ def menu():
               "33) Agent 0 agent, AUTOBOT, BOT, and CLI channel roster\n"
               "34) First-time provider and security status\n35) First-time provider setup plan\n"
               "36) Preview project AGENTS.md instruction bridge\n37) Installed CLI names\n"
-              "38) Agenda settings and access decision rules\n0) Exit")
+              "38) Agenda settings and access decision rules\n"
+              "39) Stable project identity status\n40) Preview identity initialization\n"
+              "41) Human clock-in, clock-out and daily-note commands\n0) Exit")
         try:
             choice = input("Choice: ").strip()
         except EOFError:
@@ -567,6 +611,9 @@ def dispatch(action, dry_run=False):
         return 0
     if action == "update-guide":
         print((DEFAULTS / "docs/INSTALLATION.md").read_text(encoding="utf-8"))
+        return 0
+    if action == "identity-guide":
+        print((DEFAULTS / "docs/SYS-ID-EVENT-LOG.md").read_text(encoding="utf-8"))
         return 0
     if action == "standard-roles-guide":
         for name in ("AGENT-X.md", "AGENT-Y.md", "AGENT-Z.md"):
@@ -620,7 +667,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Standalone .SYSTEMX project operations (exact-case directory)")
     parser.add_argument("--root", type=Path, action=RootSelector, help="project record directory when running versioned defaults")
     subparsers = parser.add_subparsers(dest="action")
-    for action in ("validate", "doctor", "init", "menu", "help", "paths", "setup-guide", "removal-guide", "tools-guide", "update-guide", "autobot-guide", "data-guide", "root-guide"):
+    for action in ("validate", "doctor", "init", "menu", "help", "paths", "setup-guide", "removal-guide", "tools-guide", "update-guide", "autobot-guide", "data-guide", "root-guide", "identity-guide"):
         command_parser = subparsers.add_parser(action)
         if action == "validate":
             command_parser.add_argument("--template", action="store_true",
@@ -634,6 +681,8 @@ def main(argv=None):
         command_parser = subparsers.add_parser(action)
         command_parser.add_argument("--dry-run", action="store_true", help="print plan without executing commands")
     project_memory.add_cli(subparsers)
+    project_identity.add_cli(subparsers)
+    human_events.add_cli(subparsers)
     agent_standards.add_cli(subparsers)
     autobots.add_cli(subparsers)
     agent_beta.add_cli(subparsers)
@@ -663,11 +712,11 @@ def main(argv=None):
         if args.action in set().union(autobots.COMMANDS, agent_beta.COMMANDS,
                                       security_agent1.COMMANDS, agenda_access.COMMANDS,
                                       session_service.COMMANDS, session_settings.COMMANDS,
-                                      data_tools.COMMANDS, onboarding.COMMANDS,
+                                      data_tools.COMMANDS, onboarding.COMMANDS, project_identity.COMMANDS, human_events.COMMANDS,
                                       root_coordination.COMMANDS):
             module = next(item for item in (autobots, agent_beta, security_agent1,
                                             agenda_access, session_service, session_settings, data_tools, onboarding,
-                                            root_coordination) if args.action in item.COMMANDS)
+                                            root_coordination, project_identity, human_events) if args.action in item.COMMANDS)
             result = module.dispatch(SYSTEMX, DEFAULTS, args)
             if args.action != "service" or args.service_action != "start":
                 if args.action == "onboard" and getattr(args, "format", "json") == "text":

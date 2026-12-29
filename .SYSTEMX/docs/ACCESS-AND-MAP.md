@@ -6,6 +6,13 @@ The [root access matrix](../GLOBAL/ACCESS-MATRIX.md) and
 Populate decisions only in the selected scope after adoption; never copy
 another project's identities, topology, task history, or private evidence.
 
+The [portable project identity](SYS-ID-EVENT-LOG.md) can identify a project
+across reviewed checkouts and providers. Keep its public project ID separate
+from the local workspace path, execution host and verified actor permissions.
+Human session/daily-note entries in `EVENT_LOG` are self-reported records, not
+access grants or proof of attendance. Refer to their exact immutable event IDs
+when using them as evidence; never infer authorization from an ID match.
+
 ## Access decisions
 
 Use the matrix when the project has protected data, privileged actions, shared

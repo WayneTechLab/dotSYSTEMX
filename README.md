@@ -10,7 +10,10 @@ another session can understand the work and continue from an explicit checkpoint
 The format is stack-neutral: it does not require a particular AI model, editor,
 application framework, or cloud provider.
 
-**Template version:** `1.11.0-beta.4` · **Python package metadata:** `1.11.0b4`
+**Development source:** `1.12.0-beta.1` (unreleased) · **Python package metadata:** `1.12.0b1`
+
+**Latest published software:** `1.11.0-beta.4`. The pinned installation examples
+and white paper below refer to that reviewed public release.
 
 [Use this template](https://github.com/WayneTechLab/dotSYSTEMX/generate) ·
 [Getting Started Easy Mode](https://github.com/WayneTechLab/dotSYSTEMX/wiki/Getting-Started-Easy-Mode) ·
@@ -36,6 +39,92 @@ security checks, Agent Alpha Agenda settings with stock definitions, and
 default-deny role rows and decision rules in the Access Matrix. Existing
 projects retain their adopted files and update policy; a
 template update does not start an agent or service or upload a secret.
+
+## Codex plugin development preview
+
+The first optional host adapter lives at [`.SYSTEMX/Plugin/Codex`](.SYSTEMX/Plugin/Codex/README.md).
+Component `0.1.0-rc.1` packages thirteen MCP tools. Open **.SYSTEMX Control**
+from the Sidebar or as a Project tab in a conversation.
+Both begin read-only with explicit project selection and no HTTP listener.
+Expand **Select project** or **Switch project** in any view. Check the full
+folder path, then choose **Open read-only**. Use **Project access** to select
+a registered subproject or allow reviewed changes. In narrow panels, **Sections**
+opens the navigation list and Escape closes it.
+The folder indicator reports whether `.SYSTEMX` exists. Choose
+**Add .SYSTEMX** when the folder has no installation to open reviewed setup
+for that folder.
+An inline folder browser, three private saved-directory slots, up to ten recent
+explicit selections and an observed Codex project list make selection easier
+without putting user paths in the template. The newest recent selection can
+prefill a suggestion; reconnecting remains explicit. Catalog refresh uses a
+reviewed draft and a bounded host observation;
+project pins and recently active work remain distinct from desktop focus.
+Advanced controls expand inside the current pane. An explicit thread-context
+handoff prepares an editable draft for the user to send; its result identifies
+the context source and freshness. Project activity comes from canonical
+records rather than a complete chat feed. An optional paired GUI uses a high
+loopback port only when requested.
+
+**Navigation in rc.1.** Refresh keeps the current section open. Search the
+Easy menu for a provider, permissions, backup or Markdown, even before
+selecting a folder. If the panel cannot verify a project it disables
+editing until you retry verification or reconnect through Project access.
+
+**Accessibility preview (beta.16).** The picker now offers an off-white
+icon with an outlined fallback. The panel separates status labels and values,
+wraps folder paths and keeps the picker clear of keyboard focus. Check the
+[desktop verification notes](.SYSTEMX/Plugin/Codex/README.md#choose-a-folder-without-leaving-the-panel)
+before relying on the current host appearance.
+
+**Native macOS acceptance (December 4, 2026).** Add-on `0.1.0-beta.15`
+passed all four dotSYSTEMX Page links and the full native walkthrough.
+Reviewed setup completed for an empty folder and an existing codebase.
+Project switching selected the exact folder and preserved an unsaved draft
+when the switch was canceled. Three mock provider records remained scoped
+to the test project. Independent disk verification confirmed the expected
+Markdown bytes and original mode `0640`, preserved both custom files and
+their modes, and found zero unexpected fixture changes.
+[Native acceptance and browser compatibility](https://github.com/WayneTechLab/dotSYSTEMX/wiki/Codex-Plugin-Native-Acceptance).
+
+The CLI command center provides typed local inspections and reviewed agent,
+BOT/DOT, AUTOBOT and child-project controls. Register numeric worker or subagent
+records, review security setup, link a BOT to a canonical task or reviewed
+access decision, and keep the existing role boundaries. The Easy menu groups event/schedule management, local worker jobs, review answers,
+BOT documents, security questionnaires and coordination controls by agent.
+**Provider accounts** groups named BOT/DOT references and on-demand local CLI
+discovery. See the [Slack-first BOT Chat design](docs/codex-bot-chat.md) for
+planned channel and thread controls.
+Local mode keeps remote publication and secret migration unavailable.
+Update & repair selects an exact checksum-verified GitHub release, preserves
+custom project files and settings, and records a verified external backup of
+replaced stock bootstrap files. It refuses customized bootstrap conflicts and
+downgrades. The native add-on uses local stdio and needs no hosted service.
+
+The development format also adds a portable, random 48-character project ID in
+`.SYSTEMX/SYS_ID/PROJECT.systemx-id` and immutable human session/daily-note
+records in `.SYSTEMX/EVENT_LOG`. Setup and managed updates initialize absent
+identities without replacing valid existing IDs. Copies retain the project ID;
+private workspace IDs and isolated native panels distinguish checkouts. These
+formats identify and reconcile work; they do not transfer files or grant access.
+See [project identity and human sessions](.SYSTEMX/docs/SYS-ID-EVENT-LOG.md).
+
+Use the [Codex plugin guide](docs/codex-plugin.md) for the exact native entry
+link, local installation, project selection, and reviewed task/settings
+controls, capability boundaries, and native layout shortcuts. The plugin does
+not assign left/right/bottom docking or automatically discover the desktop's
+focused project. The documented public extension API does not provide project
+ellipsis or chat right-click menu contributions. The base icon now uses an
+off-white symbol with a charcoal keyline for hosts that ignore its optional
+dark variant. Fully quit and relaunch the desktop app after installing or
+refreshing local plugin files, then start a new chat. Native beta.2 panel
+rendering, explicit selection and reviewed Markdown apply were verified;
+the current component's shared selector, draft handling, expanded controls
+and icon painting require their own native readback.
+
+This development preview adds no Chrome or VS Code extension. Their future
+adapter slots are recorded in the [addon catalog](.SYSTEMX/Plugin/README.md).
+The public template's project records remain blank; installing a plugin is
+separate from selecting a project or authorizing a change.
 
 ## Add the folder to a project
 

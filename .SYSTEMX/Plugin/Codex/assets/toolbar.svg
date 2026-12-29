@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <title>.SYSTEMX</title>
+  <defs>
+    <mask id="node-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+      <path d="M0 0h20v20H0z" fill="#fff"/>
+      <circle cx="5.2" cy="10.66" r="0.68" fill="#000"/>
+      <circle cx="14.8" cy="10.66" r="0.68" fill="#000"/>
+      <circle cx="10" cy="10.66" r="0.88" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#node-holes)" stroke="#F2F2F2" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.88 3.2H7.3Q7.72 3.2 8.04 3.56L9.32 5.04H16.12Q17 5.04 17 5.92V15.44Q17 16.32 16.12 16.32H3.88Q3 16.32 3 15.44V4.08Q3 3.2 3.88 3.2Z"/>
+    <g fill="#F2F2F2" stroke="none">
+      <path d="M4.84 6.24H7.44L10 9.02L12.56 6.24H15.16L11.9 10.66L15.16 15.08H12.56L10 12.3L7.44 15.08H4.84L8.1 10.66Z"/>
+      <path d="M5.2 10.26h9.6v0.8H5.2z"/>
+      <circle cx="5.2" cy="10.66" r="1.38"/>
+      <circle cx="14.8" cy="10.66" r="1.38"/>
+    </g>
+  </g>
+</svg>

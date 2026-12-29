@@ -11,6 +11,16 @@
 /.systemx/last-check.json
 /.systemx/history/
 /.systemx/operations/
+/SYS_ID/.identity.lock
+/Projects/*/.SYSTEMXP/SYS_ID/.identity.lock
+/SYS_ID/**/.identity-*
+/Projects/*/.SYSTEMXP/SYS_ID/**/.identity-*
+/SYS_ID/**/.project-record-*
+/Projects/*/.SYSTEMXP/SYS_ID/**/.project-record-*
+/EVENT_LOG/**/.*.tmp
+/Projects/*/.SYSTEMXP/EVENT_LOG/**/.*.tmp
+/EVENT_LOG/**/.project-record-*
+/Projects/*/.SYSTEMXP/EVENT_LOG/**/.project-record-*
 __pycache__/
 *.py[cod]
 .DS_Store

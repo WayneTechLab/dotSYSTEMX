@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="The .SYSTEMX project control interface for an installed Codex plugin.">
+  <title>.SYSTEMX Control</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="sr-only skip-link" href="#content">Skip to project controls</a>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Project navigation">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 8h10l4 4h12v15H3V8Z" stroke="currentColor" stroke-width="2"/><path d="M3 16h26M21 5v7m-4-3 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-copy"><strong>.SYSTEMX</strong> <small>Control</small><span class="sr-only"> home</span></span>
+    </a>
+    <div class="codex-tag"><span aria-hidden="true">⌘</span> Codex add-on <span class="badge badge-violet" id="plugin-version">Preview</span></div>
+    <button type="button" class="button button-quiet" id="section-toggle" aria-controls="navigation" aria-expanded="false">Sections</button>
+    <nav id="navigation" aria-label="Control sections">
+      <button class="nav-button" data-view="quick"><span class="nav-icon" data-icon="connect" aria-hidden="true"></span><span class="nav-label">Quick controls</span></button>
+      <button class="nav-button" data-view="overview" aria-current="page"><span class="nav-icon" data-icon="overview" aria-hidden="true"></span><span class="nav-label">Overview</span></button>
+      <button class="nav-button" data-view="tasks"><span class="nav-icon" data-icon="tasks" aria-hidden="true"></span><span class="nav-label">Tasks &amp; evidence</span><span class="column-count" aria-hidden="true" id="task-nav-count" hidden></span></button>
+      <button class="nav-button" data-view="agents"><span class="nav-icon" data-icon="agents" aria-hidden="true"></span><span class="nav-label">Agents &amp; bots</span></button>
+      <button class="nav-button" data-view="agenda"><span class="nav-icon" data-icon="settings" aria-hidden="true"></span><span class="nav-label">Agenda &amp; access</span></button>
+      <button class="nav-button" data-view="context"><span class="nav-icon" data-icon="context" aria-hidden="true"></span><span class="nav-label">Context &amp; handoff</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="bridge-indicator" id="bridge-status"><span class="column-dot" aria-hidden="true"></span><span>Waiting for plugin host</span></div>
+      <p>Changes apply only to the project selected in this panel.</p>
+    </div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="panel-heading">
+        <p class="eyebrow quick-brand">.SYSTEMX Control</p>
+        <h1 class="view-title" id="view-title" tabindex="-1">Project controls</h1>
+        <span class="quick-brand badge badge-violet" id="quick-version">Preview</span>
+        <p id="connection-state" hidden></p>
+      </div>
+      <div class="top-actions">
+        <span class="badge badge-muted" id="write-mode">Awaiting scope</span>
+        <button class="button button-quiet" id="quick-controls-button" hidden><span data-icon="connect" aria-hidden="true"></span><span>Quick controls</span></button>
+        <button class="button button-quiet" id="advanced-controls-button"><span data-icon="settings" aria-hidden="true"></span><span>Advanced controls</span></button>
+        <button class="button button-quiet" id="select-project-button" hidden disabled><span data-icon="folder" aria-hidden="true"></span><span>Project access</span></button>
+        <button class="button button-quiet" id="refresh-button" disabled><span data-icon="refresh" aria-hidden="true"></span><span>Refresh</span></button>
+        <button class="button button-primary" id="new-task-button" disabled><span data-icon="plus" aria-hidden="true"></span><span>New task</span></button>
+      </div>
+    </header>
+    <section id="project-navigation" class="project-navigation" aria-label="Project for this panel" hidden>
+      <details id="folder-picker">
+        <summary><strong id="folder-action">Select project</strong><span id="folder-open-label" hidden>Open now</span><span class="project-selected-folder mono" id="folder-current"></span><span id="folder-installed" hidden></span></summary>
+        <p class="path-text" id="records-folder" hidden></p>
+        <div id="picker-body"></div>
+      </details>
+    </section>
+    <button type="button" class="button button-quiet" id="revision-toggle" aria-controls="scope-strip" aria-expanded="false" hidden>Project details</button>
+    <dl class="scope-strip" id="scope-strip" aria-label="Selected project and revision" hidden>
+      <div class="scope-cell"><dt class="scope-label">Selected project</dt><dd class="scope-value" id="scope-name">No project selected</dd></div>
+      <div class="scope-cell"><dt class="scope-label">Template</dt><dd class="scope-value mono" id="template-version">—</dd></div>
+      <div class="scope-cell"><dt class="scope-label">Record revision</dt><dd class="scope-value mono" id="record-revision">—</dd></div>
+      <div class="scope-cell"><dt class="scope-label">Last checked</dt><dd class="scope-value" id="read-time">Not yet observed</dd></div>
+    </dl>
+    <div id="notice" class="notice" hidden></div>
+    <section class="content" id="content" aria-label="Project control content" aria-busy="false" tabindex="-1">
+      <div class="loading-state">
+        <span class="empty-icon" data-icon="connect" aria-hidden="true"></span>
+        <h2>Connect to .SYSTEMX Control</h2>
+        <p>The native panel opens with no project selected. Select an explicit project or prepare a reviewed new-project setup after the plugin host connects.</p>
+        <p class="subtle">No project is inferred from this interface's file location.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="workspace-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-shell">
+    <header class="dialog-header"><div><p class="eyebrow" id="dialog-eyebrow">PROJECT RECORD</p><h2 class="dialog-title" id="dialog-title">Task</h2></div><button class="dialog-close button button-quiet" id="dialog-close" aria-label="Close dialog">×</button></header>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="notice dialog-feedback" id="dialog-feedback" role="alert" aria-atomic="true"></div>
+  </div>
+</dialog>
+<dialog id="preview-dialog" aria-labelledby="preview-title">
+  <div class="dialog-shell">
+    <header class="dialog-header"><div><p class="eyebrow">REVIEW BEFORE APPLY</p><h2 class="dialog-title" id="preview-title">Review proposed change</h2></div><button class="dialog-close button button-quiet" id="preview-close" aria-label="Close preview">×</button></header>
+    <div class="dialog-body" id="preview-body" tabindex="0" role="region" aria-label="Proposed changes"></div>
+    <footer class="dialog-footer"><button class="button button-quiet" id="preview-back">Back to edit</button><button class="button button-primary" id="apply-button">Apply reviewed change</button></footer>
+  </div>
+</dialog>
+<dialog id="project-switch-dialog" aria-labelledby="project-switch-title" aria-describedby="project-switch-help project-switch-target">
+  <div class="dialog-shell">
+    <header class="dialog-header"><div><p class="eyebrow">KEEP YOUR CURRENT DRAFT</p><h2 class="dialog-title" id="project-switch-title">Switch this panel's project?</h2></div></header>
+    <div class="dialog-body"><p id="project-switch-help">This panel has unsaved edits or a prepared change. Keep them to stay in this project. Discarding them cannot be undone. A new folder opens read-only.</p><p class="mono path-text" id="project-switch-target"></p></div>
+    <footer class="dialog-footer"><button class="button button-quiet" id="project-switch-cancel">Keep current project and drafts</button><button class="button button-primary" id="project-switch-confirm">Discard drafts and open read-only</button></footer>
+  </div>
+</dialog>
+<div class="sr-only" id="announce" role="status" aria-atomic="true"></div>
+<div class="sr-only" id="announce-error" role="alert" aria-atomic="true"></div>
+<noscript><p class="notice">The control interface requires JavaScript. The plugin's MCP tools remain available for reading project records and preparing reviewed changes.</p></noscript>
+<script src="app.js" defer></script>
+<script src="panels.js" defer></script>
+</body>
+</html>

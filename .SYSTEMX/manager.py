@@ -842,10 +842,72 @@ def create_missing(path, data):
     return True
 
 
+def identity_migration(root, bundle, *, apply=False):
+    """Use only verified bundle bytes; never import an adopted helper.
+
+    Legacy releases without the identity module keep their historical contract.
+    The registry is routing data: only its exact registered child paths qualify.
+    """
+    source = bundle["files"].get("identity.py")
+    if source is None:
+        return {"supported": False, "scopes": []}
+    helper = types.ModuleType("_systemx_verified_identity")
+    exec(compile(source, "<verified-systemx-bundle>/identity.py", "exec"), helper.__dict__)
+    records = root / ".SYSTEMX"
+    scopes = [records]
+    registry = safe_path(records, "Projects/REGISTRY.json")
+    if registry.exists():
+        value = decode(regular_bytes(registry))
+        if (not isinstance(value, dict) or set(value) != {"schemaVersion", "projects"}
+                or type(value["schemaVersion"]) is not int or value["schemaVersion"] != 1
+                or not isinstance(value["projects"], list) or len(value["projects"]) > 1000):
+            raise InstallError("Review the project registry before identity migration")
+        seen = set()
+        for entry in value["projects"]:
+            if not isinstance(entry, dict) or set(entry) != {"name", "path", "records", "kind"}:
+                raise InstallError("Review the project registry before identity migration")
+            name = entry["name"]
+            if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z](?:[A-Za-z0-9 _-]{0,78}[A-Za-z0-9])?", name)
+                    or name.casefold() in seen or name.casefold() in {"root", "con", "prn", "aux", "nul"}
+                    or re.fullmatch(r"(?:com|lpt)[1-9]", name, re.I)
+                    or entry["path"] != "Projects/" + name
+                    or entry["records"] != "Projects/" + name + "/.SYSTEMXP"
+                    or entry["kind"] not in {"general", "software", "research", "operations", "channel"}):
+                raise InstallError("Review exact child paths before identity migration")
+            seen.add(name.casefold())
+            child = safe_path(records, entry["records"])
+            if not child.is_dir():
+                raise InstallError("A registered child record directory is missing")
+            scopes.append(child)
+    # Validate every present identity before creating any missing one.
+    previews = []
+    seen_ids = set()
+    for scope in scopes:
+        current = helper.read(scope) if scope.exists() else {
+            "initialized": False, "sha256": None, "projectId": None, "path": helper.RELATIVE}
+        if current["initialized"]:
+            if current["projectId"] in seen_ids:
+                raise InstallError("Registered project scopes share an identity; review an explicit fork before migration")
+            seen_ids.add(current["projectId"])
+        previews.append({"scope": scope.relative_to(records).as_posix(), **current})
+    pending = any(not preview["initialized"] for preview in previews) and not helper.writes_supported()
+    if apply and not pending:
+        for preview, scope in zip(previews, scopes):
+            outcome = helper.ensure(scope, apply=True,
+                                    expected_sha256=preview["sha256"] or "absent")
+            preview.update({key: outcome[key] for key in ("initialized", "sha256", "projectId", "created")})
+    return {"supported": helper.writes_supported(), "formatSupported": True,
+            "applied": apply and not pending, "pending": pending, "scopes": previews,
+            "reason": "Identity initialization requires guarded POSIX writes; existing valid identity bytes are preserved" if pending else None}
+
+
 def apply_bundle(root, bundle, state, profile, repository):
     plan = prepare(root, bundle, initial=state is None)
     if plan["conflicts"]:
         raise InstallError("; ".join(plan["conflicts"]))
+    # Fail before copying defaults when existing identity/registry records are
+    # malformed. No existing ID is automatically repaired or rotated.
+    identity_migration(root, bundle)
     snapshot = release_path(root, bundle["version"])
     for name, data in bundle["files"].items():
         cached = safe_path(snapshot, name)
@@ -859,6 +921,7 @@ def apply_bundle(root, bundle, state, profile, repository):
         raise InstallError("; ".join(issues))
     for name, data in bundle["files"].items():
         create_missing(safe_path(root / ".SYSTEMX", name), data)
+    identities = identity_migration(root, bundle, apply=True)
     if state is None:
         state = {"schemaVersion": 2, "profile": profile, "repository": repository,
                  "activeVersion": bundle["version"], "pinnedVersion": bundle["version"],
@@ -874,7 +937,11 @@ def apply_bundle(root, bundle, state, profile, repository):
     state["archiveDigests"][bundle["version"]] = new_receipt or previous_receipt
     state["updatedAt"] = now()
     save_state(root, state)
-    plan.update({"applied": True, "defaults": str(snapshot), "policy": state["autoUpdate"], "pinnedVersion": state["pinnedVersion"]})
+    plan.update({"applied": True, "defaults": str(snapshot), "policy": state["autoUpdate"], "pinnedVersion": state["pinnedVersion"],
+                 "identities": identities})
+    if identities.get("pending"):
+        plan["identityMigration"] = {key: identities[key] for key in ("pending", "supported", "reason")}
+        plan.setdefault("warnings", []).append(identities["reason"])
     return plan
 
 
@@ -1006,6 +1073,7 @@ def install(target, *, source=None, version=None, profile="project", repository=
     require_isolated_release(bundle)
     if dry_run:
         return {**prepare(root, bundle, initial=True), "applied": False, "profile": profile, "pinnedVersion": bundle["version"],
+                "identities": identity_migration(root, bundle),
                 "pathLayout": alias(root, create=lowercase_alias, dry_run=True)}
     with update_lock(root):
         if state_path(root).exists():
@@ -1058,7 +1126,7 @@ def update(target, *, source=None, version=None, dry_run=False, archive_sha256=N
         raise InstallError("Root bootstrap differs from the selected release (" + ", ".join(outdated_bootstrap) +
                            "); use bootstrap-refresh from the reviewed new tool before update")
     if dry_run:
-        return {**prepare(root, bundle), "applied": False}
+        return {**prepare(root, bundle), "applied": False, "identities": identity_migration(root, bundle)}
     with update_lock(root):
         current = load_state(root)
         if current != state:
@@ -1288,6 +1356,11 @@ def first_run(target, *, source=None, version=None, profile="project", lowercase
         alias(root, create=True)
     with update_lock(root), operation_log(root, "first-run", {"alreadyManaged": managed}) as log:
         _, bundle = active_bundle(root, load_state(root))
+        result["identities"] = identity_migration(root, bundle, apply=True)
+        if result["identities"].get("pending"):
+            result["identityMigration"] = {key: result["identities"][key]
+                                           for key in ("pending", "supported", "reason")}
+            result.setdefault("warnings", []).append(result["identities"]["reason"])
         created = create_missing(safe_path(root / ".SYSTEMX", "project.json"), bundle["files"]["config/project.example.json"])
         result["config"] = "created-empty" if created else "preserved"
         log["result"] = result
